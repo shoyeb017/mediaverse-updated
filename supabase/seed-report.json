@@ -1,0 +1,43 @@
+{
+  "sources": [
+    "backend/DB/sqla/data.sql",
+    "backend/DB/sqla/insert.sql"
+  ],
+  "duplicates": [
+    {
+      "table": "discussionaboutmedia",
+      "key": "200:13"
+    }
+  ],
+  "repairs": [],
+  "excluded": [
+    "Legacy plaintext LOGIN rows are not imported. Activate a sample account with account:password."
+  ],
+  "counts": {
+    "users": 11,
+    "admin": 1,
+    "company": 69,
+    "merchandiser": 6,
+    "media": 109,
+    "role": 196,
+    "products": 31,
+    "discussion": 80,
+    "newsandupdates": 46,
+    "reviewrating": 119,
+    "preferredgenre": 11,
+    "userwatchandfavorite": 12,
+    "preferenceforrole": 3,
+    "mediahasrole": 210,
+    "companyhasmedia": 118,
+    "userstartdiscussion": 63,
+    "discussionaboutmedia": 80,
+    "companygivenews": 25,
+    "newstomedia": 46,
+    "usergivereview": 119,
+    "reviewaboutmedia": 99,
+    "reviewaboutproduct": 20,
+    "merchproduceprod": 31,
+    "productbasedonmedia": 35,
+    "collaborate": 30
+  }
+}

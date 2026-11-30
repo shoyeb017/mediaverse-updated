@@ -1,0 +1,7 @@
+node_modules
+.npm-cache
+test
+.env
+DB/sqla
+DB/spotify_api
+trending_data.txt

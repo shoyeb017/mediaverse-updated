@@ -1,0 +1,226 @@
+/* LandingPage.css */
+.landing-page {
+  text-align: center;
+  color: white;
+  background: #121212;
+  background-size: cover;
+  background-position: center;
+  min-height: 100vh;
+  overflow-x: hidden;
+  animation: fadeIn 1s ease-in-out;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Header */
+.landing-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 90%;
+  max-width: 1200px;
+  padding: 20px;
+}
+
+.logo {
+  height: 64px;
+  filter: drop-shadow(0 4px 6px rgba(255, 100, 10, 0.5));
+}
+
+.admin-login {
+  color: #ff640a;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.admin-login:hover {
+  text-decoration: underline;
+}
+
+/* Call-to-Action Section */
+.cta-section {
+  background: #1e1e1e;
+  box-shadow: 5px 5px 15px #0e0e0e, -5px -5px 15px #2e2e2e;
+  padding: 30px;
+  border-radius: 20px;
+  margin-top: 20px;
+  width: 400px;
+}
+
+.cta-section h2 {
+  font-size: 24px;
+  margin-bottom: 20px;
+}
+
+.cta-button {
+  background: #ff640a;
+  color: white;
+  padding: 12px 25px;
+  border: none;
+  border-radius: 15px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 6px 6px 10px #0e0e0e, -6px -6px 10px #2e2e2e;
+}
+
+.cta-button:hover {
+  background: #e55c00;
+  transform: scale(1.05);
+}
+
+/* Social Buttons */
+.social-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.social-button {
+  width: 50px;
+  height: 50px;
+  font-size: 18px;
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #1e1e1e;
+  border-radius: 50%;
+  box-shadow: 4px 4px 8px #0e0e0e, -4px -4px 8px #2e2e2e;
+  transition: transform 0.3s ease;
+}
+
+.social-button:hover {
+  transform: scale(1.1);
+  box-shadow: 6px 6px 12px #0e0e0e, -6px -6px 12px #2e2e2e;
+}
+
+/* About Section */
+.about-section {
+  margin: 40px auto;
+  padding: 20px;
+  max-width: 900px;
+  background: #1e1e1e;
+  box-shadow: 8px 8px 15px #0e0e0e, -8px -8px 15px #2e2e2e;
+  border-radius: 20px;
+}
+
+.about-title {
+  font-size: 26px;
+  font-weight: bold;
+  text-align: left;
+  color: #fff;
+}
+
+.highlight {
+  color: #ff640a;
+}
+
+.about-description {
+  font-size: 16px;
+  line-height: 1.5;
+  text-align: left;
+}
+
+/* Features Section */
+.features-list {
+  margin-top: 24px;
+}
+
+.feature-item {
+  display: flex;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.feature-icon {
+  color: #ff640a;
+  margin-bottom: 16px;
+  font-size: 20px;
+}
+
+.feature-text {
+  font-size: 16px;
+}
+
+/* Feature Boxes */
+.features-section {
+  display: flex;
+  justify-content: space-around;
+  flex-wrap: wrap;
+  margin: 40px auto;
+  padding: 20px;
+  max-width: 800px;
+}
+
+.feature {
+  text-align: center;
+  justify-content: center;
+  width: 180px;
+  background: #1e1e1e;
+  padding: 15px;
+  border-radius: 15px;
+  box-shadow: 6px 6px 10px #0e0e0e, -6px -6px 10px #2e2e2e;
+  transition: all 0.3s ease;
+  margin: 10px;
+}
+
+.feature:hover {
+  transform: scale(1.05);
+}
+
+/* Testimonial Cards */
+.cards-section {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-around;
+  margin: 40px auto;
+  padding: 20px;
+  max-width: 1000px;
+}
+
+.card {
+  background: #1e1e1e;
+  margin-top: 20px;
+  color: white;
+  padding: 20px;
+  border-radius: 15px;
+  width: 220px;
+  text-align: center;
+  box-shadow: 6px 6px 10px #0e0e0e, -6px -6px 10px #2e2e2e;
+  transition: all 0.3s ease;
+}
+
+.card:hover {
+  transform: scale(1.05);
+}
+
+/* Footer */
+.landing-footer {
+  background: #121212;
+  padding: 20px;
+}
+
+.landing-footer nav a {
+  color: #ff640a;
+  text-decoration: none;
+  margin: 0 10px;
+}
+
+.landing-footer nav a:hover {
+  text-decoration: underline;
+}
+
+/* Animation */
+@keyframes fadeIn {
+  0% {
+      opacity: 0;
+      transform: translateY(15px);
+  }
+  100% {
+      opacity: 1;
+      transform: translateY(0);
+  }
+}

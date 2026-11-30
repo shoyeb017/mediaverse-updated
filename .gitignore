@@ -1,0 +1,18 @@
+node_modules/
+dist/
+.vercel/
+.env
+.env.*
+!.env.example
+coverage/
+*.log
+__pycache__/
+.tmp/
+.npm-cache/
+
+# Local editor and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.pyc

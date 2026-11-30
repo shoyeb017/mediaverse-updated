@@ -1,0 +1,128 @@
+
+.navbar-container2 {
+  width: 250px;
+  height: 250px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #23252b;
+  /* background: linear-gradient(180deg, #203641, black); */
+  left: 0;
+  top: 0;
+
+  border-radius: 10px;
+  margin-left: 28px;
+  padding: 10px 0px;
+
+}
+
+.logo-title2 {
+  color: #ff640a;
+  font-family: 'Sen', sans-serif;
+  font-weight: 700;
+  font-size: 25px;
+  text-align: center;
+}
+
+.logo-container2 {
+  padding-left: 20px;
+  cursor: pointer;
+  width: 10%;
+}
+
+.menu-container2 {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: left;
+  width: 100%;
+}
+
+.menu-list2 {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.menu-list-item2 {
+  color: white;
+  font-family: 'Roboto', sans-serif;
+  font-size: 14px;
+  cursor: pointer;
+  position: relative;
+  text-decoration: none;
+  padding: 20px 40px;
+  background-color: transparent;
+}
+
+.menu-list-item2:hover {
+  /* background-color: rgba(0, 0, 0, 0.647); */
+  border-left: 4px solid #ff640a;
+}
+
+.menu-list-item2 i {
+  font-size: 17px;
+  margin-right: 7px;
+}
+
+.menu-list-item2 a {
+  color: white;
+  text-decoration: none;
+  position: relative;
+}
+
+/* Dropdown2 Styling */
+.dropdown2 {
+  position: relative;
+  display: inline-block;
+}
+
+.dropdown2-btn {
+  display: flex;
+  align-items: center;
+}
+
+.dropdown2-content {
+  display: none;
+  position: absolute;
+  background-color: #393c45;
+  min-width: 160px;
+  box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.2);
+  z-index: 1;
+  margin-top: 10px;
+}
+
+.dropdown2-content .dropdown2-item {
+  color: white;
+  padding: 12px 16px;
+  text-decoration: none;
+  display: block;
+  font-size: 14px;
+}
+
+.dropdown2-content .dropdown2-item:hover {
+  background-color: #ff640a;
+}
+
+.dropdown2:hover .dropdown2-content {
+  display: block;
+}
+
+.dropdown2:hover .dropdown2-btn {
+  /* background-color: rgba(0, 0, 0, 0.647); */
+}
+
+
+/* Navbar.css */
+.add-role-btn {
+  background-color: #ffdd95;
+  border: none;
+  padding: 10px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.add-role-btn:hover {
+  background-color: #f0c14b;
+}
