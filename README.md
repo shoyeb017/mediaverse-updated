@@ -126,7 +126,7 @@ These screenshots show the current application running locally with the included
 | API | Node.js 22, Express 4 |
 | Database | PostgreSQL hosted on Supabase, accessed with `pg` |
 | Image storage | Supabase Storage |
-| Authentication | Application-managed password hashing and revocable database sessions |
+| Authentication | Temporary plaintext password storage and revocable database sessions |
 | Music | Supabase music catalog, Spotify embeds, optional server-side Spotify discovery |
 | Hosting | Separate Vercel projects for the frontend and API |
 | Tests | Node.js test runner, PGlite, headless Chrome / Chromium |
@@ -232,7 +232,7 @@ Use either the SQL Editor workflow or the scripts. See [Sample data](#sample-dat
 npm run admin:create --prefix backend
 ```
 
-Enter a username and a password when prompted. Passwords must contain 8–128 characters. Users and companies can register through the application; administrators are created through this command.
+Enter a username and a password when prompted. Passwords must contain 4–128 characters. Users and companies can register through the application; administrators are created through this command.
 
 ### 5. Start the application
 
@@ -296,9 +296,15 @@ The Supabase seed preserves the original project data while adapting it to the c
 
 The seed also includes account profiles, genres, watchlists, collaborations, and related records. The music catalog includes four sample tracks. Full import counts and migration notes are in [`supabase/seed-report.json`](supabase/seed-report.json).
 
-### Activate a sample account
+### Demo user login
 
-Legacy plaintext login passwords are excluded from the seed. Assign a new password to a sample account before signing in:
+For the current demo, `login.password` stores the actual password as requested. All 11 imported dummy **User** accounts use **`1234`**, including `Siifu`, `AlexR`, `LaraC`, and `JohnDoe`. Select **User** on the login page.
+
+Fresh installations receive these logins through `seed.sql`. To apply the same passwords to an existing installation, run [`supabase/demo-passwords.sql`](supabase/demo-passwords.sql) in the Supabase SQL Editor. This resets only the original imported users and signs those demo accounts out; other user accounts, companies, and administrators are preserved.
+
+New registrations and account-password commands also store the entered password directly. Previously hashed accounts can still sign in with their existing password and convert to plaintext on successful login.
+
+To assign a password to a sample company or change a user password manually:
 
 ```bash
 # Sample company account
@@ -420,7 +426,7 @@ For bug reports, include the affected page, account type, reproduction steps, an
 | `SELF_SIGNED_CERT_IN_CHAIN` when connecting to Supabase | Deploy the latest backend, which includes Supabase's public database CA and verifies the server certificate. The certificate source and renewal details are in `backend/certs/README.md`. |
 | API requests are blocked | Confirm that `FRONTEND_URL` includes the exact frontend origin, including its scheme. |
 | Images fail to upload | Check the service role key, bucket name, file format, and 2 MB limit. |
-| Sample accounts cannot sign in | Assign a new password with `account:password`; legacy passwords are not imported. |
+| Dummy users cannot sign in with `1234` | Deploy the latest backend and run `supabase/demo-passwords.sql` for an existing database. Company/admin passwords can be assigned with `account:password`. |
 | Frontend calls the wrong API | Update `VITE_API_URL`, then rebuild and redeploy the frontend. |
 | An application route fails on refresh | Check that the frontend deploy includes `frontend/vercel.json`. |
 | Responsive checks cannot start | Confirm Chrome / Chromium is installed and local ports `5300` and `9223` are available. |

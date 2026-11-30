@@ -1,7 +1,7 @@
 const express = require('express');
 const pool = require('./db');
 const { asyncRoute, fail, transaction } = require('../lib/http');
-const { hashPassword, verifyPassword } = require('../lib/password');
+const { passwordForStorage, verifyPassword } = require('../lib/password');
 const { createSession } = require('../middleware/auth');
 const { uploadImage, removeImage } = require('../lib/storage');
 const router = express.Router();
@@ -11,7 +11,7 @@ function credentials(body) {
   const username = String(body.username || '').trim();
   const password = body.password;
   if (!/^[a-zA-Z0-9_]{3,40}$/.test(username)) throw fail(400, 'Username must contain 3–40 letters, numbers, or underscores.');
-  if (typeof password !== 'string' || password.length < 8 || password.length > 128) throw fail(400, 'Password must contain 8–128 characters.');
+  if (typeof password !== 'string' || password.length < 4 || password.length > 128) throw fail(400, 'Password must contain 4–128 characters.');
   return { username, password };
 }
 
@@ -23,6 +23,9 @@ router.post('/login/:role', asyncRoute(async (req, res) => {
   const { rows } = await pool.query('SELECT * FROM login WHERE LOWER(user_name) = LOWER($1) AND role = $2', [username.trim(), role.toUpperCase()]);
   const account = rows[0];
   if (!account || !await verifyPassword(password, account.password)) throw fail(401, 'Invalid credentials.');
+  if (account.password !== password) {
+    await pool.query('UPDATE login SET password = $1 WHERE login_id = $2 AND password = $3', [password, account.login_id, account.password]);
+  }
   const token = await createSession(pool, account);
   res.json({ user_id: account.id, username: account.user_name, userType: role, token });
 }));
@@ -41,7 +44,7 @@ router.post('/registration/:role', asyncRoute(async (req, res) => {
   const { name, email, dob, city, street, house, phone, genres, description, image } = req.body;
   if (typeof name !== 'string' || !name.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email || '')) throw fail(400, 'A name and valid email are required.');
   if (role === 'user' && (!/^\d{4}-\d{2}-\d{2}$/.test(dob || '') || !Number.isFinite(Date.parse(dob)) || !Array.isArray(genres))) throw fail(400, 'Enter your date of birth and preferred genres.');
-  const hashed = await hashPassword(password);
+  const storedPassword = passwordForStorage(password);
   let uploaded;
   try {
     const id = await transaction(pool, async (client) => {
@@ -57,7 +60,7 @@ router.post('/registration/:role', asyncRoute(async (req, res) => {
         uploaded = await uploadImage(image, 'company', id);
         await client.query('UPDATE company SET img = $1 WHERE com_id = $2', [uploaded.url, id]);
       }
-      await client.query('INSERT INTO login(user_name,password,role,id) VALUES ($1,$2,$3,$4)', [username, hashed, role.toUpperCase(), id]);
+      await client.query('INSERT INTO login(user_name,password,role,id) VALUES ($1,$2,$3,$4)', [username, storedPassword, role.toUpperCase(), id]);
       if (role === 'user') await client.query('INSERT INTO preferredgenre(user_id,genres) VALUES ($1,$2)', [id, genres.map(g => String(g).trim().toUpperCase()).join(',')]);
       return id;
     });

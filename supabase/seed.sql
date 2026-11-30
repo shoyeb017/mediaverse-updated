@@ -1,6 +1,6 @@
 -- Generated from the original MediaVerse dataset by backend/scripts/build-seed.js.
 -- Run AFTER schema.sql on a fresh project. See seed-report.json for repairs.
--- Existing rows are preserved on re-import. No login passwords are included.
+-- Existing rows are preserved on re-import. Demo USER passwords are temporarily 1234.
 BEGIN;
 
 -- users: 11 records
@@ -1634,6 +1634,23 @@ INSERT INTO collaborate (pro_id,com_id,mer_id,description,c_status) VALUES (126,
 INSERT INTO collaborate (pro_id,com_id,mer_id,description,c_status) VALUES (127,7,1237,'Collaboration accepted for product 127.','ACCEPTED') ON CONFLICT DO NOTHING;
 INSERT INTO collaborate (pro_id,com_id,mer_id,description,c_status) VALUES (128,4,1237,'Collaboration accepted for product 128.','ACCEPTED') ON CONFLICT DO NOTHING;
 INSERT INTO collaborate (pro_id,com_id,mer_id,description,c_status) VALUES (129,3,1237,'Collaboration accepted for product 129.','ACCEPTED') ON CONFLICT DO NOTHING;
+
+-- Temporary demo logins; re-import does not reset an existing password.
+INSERT INTO login(user_name,password,role,id)
+SELECT u.user_name,'1234','USER',u.user_id FROM (SELECT u.user_id,u.user_name FROM users u
+JOIN (VALUES (1234,'Siifu'),
+(1235,'AlexR'),
+(1236,'LaraC'),
+(1237,'JohnDoe'),
+(1238,'EmilyR'),
+(1239,'PeterP'),
+(1240,'MaryJ'),
+(1241,'ClarkK'),
+(1242,'TonyS'),
+(1243,'BruceW'),
+(1244,'NatashaR')) AS demo(user_id,user_name)
+ON u.user_id=demo.user_id AND u.user_name=demo.user_name) u
+ON CONFLICT DO NOTHING;
 
 INSERT INTO music_catalog(id,title,artists,album,release_date,duration,popularity,image) VALUES
 ('7qiZfU4dY1lWllzX7mPBI3','Shape of You','["Ed Sheeran"]','Divide','2017-03-03',234,90,'https://i.scdn.co/image/ab67616d0000b273ba5db46f4b838ef6027e6f96'),

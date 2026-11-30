@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const {PGlite}=require('@electric-sql/pglite');
-const {hashPassword,verifyPassword}=require('../lib/password');
+const {passwordForStorage,verifyPassword}=require('../lib/password');
 let decodeImage;
 let db,server,base,user,company,admin;
 const uploaded=[];
@@ -35,7 +35,7 @@ before(async()=>{
   const app=require('../index');
   server=app.listen(0,'127.0.0.1');
   await new Promise(resolve=>server.once('listening',resolve));base=`http://127.0.0.1:${server.address().port}`;
-  const password=await hashPassword('Test-password-123');
+  const password=await passwordForStorage('Test-password-123');
   for(const [role,table,column,username]of [['admin','admin','admin_id','test_admin'],['company','company','com_id','test_company']]){
     const {rows}=await db.query(`INSERT INTO ${table}(user_name,name) VALUES($1,$1) RETURNING ${column} AS id`,[username]);
     await db.query('INSERT INTO login(user_name,password,role,id) VALUES($1,$2,$3,$4)',[username,password,role.toUpperCase(),rows[0].id]);
@@ -57,15 +57,54 @@ test('original seed loads fully, preserves records, and can be imported twice',a
   }
   await db.exec(fs.readFileSync(path.join(__dirname,'../../supabase/seed.sql'),'utf8'));
   assert.equal((await db.query('SELECT COUNT(*)::int AS n FROM media')).rows[0].n,109);
-  const insecure=(await db.query("SELECT COUNT(*)::int AS n FROM login WHERE password NOT LIKE 'scrypt:%'")).rows[0].n;
-  assert.equal(insecure,0);
+  const demo=(await db.query("SELECT COUNT(*)::int AS n FROM login WHERE role='USER' AND password='1234'")).rows[0].n;
+  assert.equal(demo,11);
 });
-test('password hashes verify without storing or returning plaintext',async()=>{
+test('temporary demo mode stores actual passwords without returning them from login',async()=>{
   const row=(await db.query("SELECT password FROM login WHERE user_name='test_user'")).rows[0];
+  assert.equal(row.password,'Test-password-123');
   assert.ok(await verifyPassword('Test-password-123',row.password));
   assert.equal(await verifyPassword('wrong',row.password),false);
   assert.equal(user.password,undefined);
   assert.equal((await request('/login/user',{body:{username:'test_user',password:'wrong'}})).status,401);
+});
+test('all imported dummy users can sign in with 1234',async()=>{
+  const {demoAccounts}=JSON.parse(fs.readFileSync(path.join(__dirname,'../../supabase/seed-report.json'),'utf8'));
+  for(const username of demoAccounts.usernames){
+    const result=await request('/login/user',{body:{username,password:'1234'}});
+    assert.equal(result.status,200,username);assert.ok(result.data.token);assert.equal(result.data.password,undefined);
+    assert.equal((await request('/auth/logout',{token:result.data.token,method:'POST'})).status,204);
+  }
+});
+test('four-character passwords are accepted while shorter passwords are rejected',async()=>{
+  const body={username:'short_password_user',password:'1234',name:'Demo User',email:'demo@example.com',dob:'2000-01-01',genres:[]};
+  assert.equal((await request('/registration/user',{body:{...body,password:'123'}})).status,400);
+  assert.equal((await request('/registration/user',{body})).status,201);
+  assert.equal((await db.query('SELECT password FROM login WHERE user_name=$1',[body.username])).rows[0].password,'1234');
+  assert.equal((await request('/login/user',{body:{username:body.username,password:'1234'}})).status,200);
+});
+test('previously hashed accounts keep working and convert to plaintext after successful login',async()=>{
+  const salt='0123456789abcdef0123456789abcdef';
+  const hash=require('node:crypto').scryptSync('Previous-password',salt,64).toString('hex');
+  const stored=`scrypt:${salt}:${hash}`;
+  const {rows}=await db.query("INSERT INTO users(user_name,name) VALUES('legacy_login','Legacy User') RETURNING user_id");
+  await db.query("INSERT INTO login(user_name,password,role,id) VALUES('legacy_login',$1,'USER',$2)",[stored,rows[0].user_id]);
+  assert.equal((await request('/login/user',{body:{username:'legacy_login',password:'wrong'}})).status,401);
+  assert.equal((await db.query("SELECT password FROM login WHERE user_name='legacy_login'")).rows[0].password,stored);
+  const result=await request('/login/user',{body:{username:'legacy_login',password:'Previous-password'}});
+  assert.equal(result.status,200);assert.equal(result.data.password,undefined);
+  assert.equal((await db.query("SELECT password FROM login WHERE user_name='legacy_login'")).rows[0].password,'Previous-password');
+  await request('/auth/logout',{token:result.data.token,method:'POST'});
+});
+test('demo password reset preserves other accounts and invalidates only demo sessions',async()=>{
+  const dummy=await request('/login/user',{body:{username:'Siifu',password:'1234'}});
+  await db.query("UPDATE login SET password='changed' WHERE user_name='Siifu' AND role='USER'");
+  await db.exec(fs.readFileSync(path.join(__dirname,'../../supabase/demo-passwords.sql'),'utf8'));
+  await db.exec(fs.readFileSync(path.join(__dirname,'../../supabase/demo-passwords.sql'),'utf8'));
+  assert.equal((await request('/auth/me',{token:dummy.data.token})).status,401);
+  assert.equal((await request('/auth/me',{token:user.token})).status,200);
+  for(const username of ['test_user','test_company','test_admin'])assert.equal((await db.query('SELECT password FROM login WHERE user_name=$1',[username])).rows[0].password,'Test-password-123');
+  assert.equal((await request('/login/user',{body:{username:'Siifu',password:'1234'}})).status,200);
 });
 test('sessions enforce identity and account roles',async()=>{
   assert.equal((await request('/health')).status,200);

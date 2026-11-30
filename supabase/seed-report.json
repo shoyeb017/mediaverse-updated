@@ -11,7 +11,7 @@
   ],
   "repairs": [],
   "excluded": [
-    "Legacy plaintext LOGIN rows are not imported. Activate a sample account with account:password."
+    "Legacy LOGIN rows are not imported. Demo USER logins are generated with temporary plaintext password 1234."
   ],
   "counts": {
     "users": 11,
@@ -38,6 +38,24 @@
     "reviewaboutproduct": 20,
     "merchproduceprod": 31,
     "productbasedonmedia": 35,
-    "collaborate": 30
+    "collaborate": 30,
+    "login": 11
+  },
+  "demoAccounts": {
+    "role": "USER",
+    "password": "1234",
+    "usernames": [
+      "Siifu",
+      "AlexR",
+      "LaraC",
+      "JohnDoe",
+      "EmilyR",
+      "PeterP",
+      "MaryJ",
+      "ClarkK",
+      "TonyS",
+      "BruceW",
+      "NatashaR"
+    ]
   }
 }

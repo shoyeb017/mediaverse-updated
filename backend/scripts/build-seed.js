@@ -52,7 +52,7 @@ const keyColumns={users:['user_id'],admin:['admin_id'],company:['com_id'],mercha
 function build() {
   const sourceFiles=['backend/DB/sqla/data.sql','backend/DB/sqla/insert.sql'];
   const tables=Object.fromEntries(Object.keys(keyColumns).map(k=>[k,new Map()]));
-  const report={sources:sourceFiles,duplicates:[],repairs:[],excluded:['Legacy plaintext LOGIN rows are not imported. Activate a sample account with account:password.'],counts:{}};
+  const report={sources:sourceFiles,duplicates:[],repairs:[],excluded:['Legacy LOGIN rows are not imported. Demo USER logins are generated with temporary plaintext password 1234.'],counts:{}};
   for(const file of sourceFiles) for(const {table,row} of inserts(fs.readFileSync(path.join(root,file),'utf8'))) {
     if(table==='login')continue;
     if(!tables[table])throw new Error('Unmapped source table: '+table);
@@ -79,11 +79,19 @@ function build() {
     }
   }
   const sqlValue=(value)=>value==null?'NULL':typeof value==='number'?String(value):/^TO_DATE\(/i.test(value)?value:"'"+String(value).replace(/'/g,"''")+"'";
-  let output='-- Generated from the original MediaVerse dataset by backend/scripts/build-seed.js.\n-- Run AFTER schema.sql on a fresh project. See seed-report.json for repairs.\n-- Existing rows are preserved on re-import. No login passwords are included.\nBEGIN;\n';
+  let output='-- Generated from the original MediaVerse dataset by backend/scripts/build-seed.js.\n-- Run AFTER schema.sql on a fresh project. See seed-report.json for repairs.\n-- Existing rows are preserved on re-import. Demo USER passwords are temporarily 1234.\nBEGIN;\n';
   for(const [table,rows]of Object.entries(tables)) {
     report.counts[table]=rows.size;output+=`\n-- ${table}: ${rows.size} records\n`;
     for(const row of rows.values()) output+=`INSERT INTO ${table} (${Object.keys(row).join(',')}) VALUES (${Object.values(row).map(sqlValue).join(',')}) ON CONFLICT DO NOTHING;\n`;
   }
+  const demoUsers=[...tables.users.values()].map(row=>({id:row.user_id,username:row.user_name}));
+  const demoValues=demoUsers.map(row=>`(${sqlValue(row.id)},${sqlValue(row.username)})`).join(',\n');
+  const demoSelection=`SELECT u.user_id,u.user_name FROM users u\nJOIN (VALUES ${demoValues}) AS demo(user_id,user_name)\nON u.user_id=demo.user_id AND u.user_name=demo.user_name`;
+  output+=`\n-- Temporary demo logins; re-import does not reset an existing password.\nINSERT INTO login(user_name,password,role,id)\nSELECT u.user_name,'1234','USER',u.user_id FROM (${demoSelection}) u\nON CONFLICT DO NOTHING;\n`;
+  const demoMigration=`-- Temporary demo password reset. Only the original 11 imported USER accounts are targeted.\n-- No company, admin, or newly registered user accounts are reset.\nBEGIN;\nINSERT INTO login(user_name,password,role,id)\nSELECT u.user_name,'1234','USER',u.user_id FROM (${demoSelection}) u\nON CONFLICT(role,id) DO UPDATE SET user_name=EXCLUDED.user_name,password=EXCLUDED.password;\nDELETE FROM app_sessions WHERE login_id IN (\n SELECT l.login_id FROM login l JOIN (${demoSelection}) u ON l.id=u.user_id WHERE l.role='USER'\n);\nCOMMIT;\n`;
+  fs.writeFileSync(path.join(root,'supabase/demo-passwords.sql'),demoMigration);
+  report.counts.login=demoUsers.length;
+  report.demoAccounts={role:'USER',password:'1234',usernames:demoUsers.map(row=>row.username)};
   output+=`\nINSERT INTO music_catalog(id,title,artists,album,release_date,duration,popularity,image) VALUES
 ('7qiZfU4dY1lWllzX7mPBI3','Shape of You','["Ed Sheeran"]','Divide','2017-03-03',234,90,'https://i.scdn.co/image/ab67616d0000b273ba5db46f4b838ef6027e6f96'),
 ('0tgVpDi06FyKpA1z0VMD4v','Perfect','["Ed Sheeran"]','Divide','2017-03-03',263,88,'https://i.scdn.co/image/ab67616d0000b273ba5db46f4b838ef6027e6f96'),

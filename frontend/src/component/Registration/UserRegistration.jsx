@@ -129,6 +129,9 @@ const UserRegistration = () => {
             <label>Password:</label>
             <input
               type="password"
+              minLength={4}
+              maxLength={128}
+              autoComplete="new-password"
               name="password"
               value={formData.password}
               onChange={handleInputChange}

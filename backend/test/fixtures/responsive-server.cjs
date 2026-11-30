@@ -1,12 +1,12 @@
 const fs=require('fs'),path=require('path');
 const root=path.resolve(__dirname,'../../..');
 const {PGlite}=require(path.join(root,'backend/node_modules/@electric-sql/pglite'));
-const {hashPassword}=require(path.join(root,'backend/lib/password'));
+const {passwordForStorage}=require(path.join(root,'backend/lib/password'));
 (async()=>{
   const db=new PGlite();await db.exec('CREATE ROLE anon;CREATE ROLE authenticated;');
   await db.exec(fs.readFileSync(path.join(root,'supabase/schema.sql'),'utf8'));
   await db.exec(fs.readFileSync(path.join(root,'supabase/seed.sql'),'utf8'));
-  const password=await hashPassword('Browser-test-123');
+  const password=await passwordForStorage('Browser-test-123');
   for(const [role,table,column,name]of [['user','users','user_id','qa_user'],['company','company','com_id','qa_company'],['admin','admin','admin_id','qa_admin']]){
     const {rows}=await db.query(`INSERT INTO ${table}(user_name,name,email) VALUES($1,$1,$2) RETURNING ${column} AS id`,[name,name+'@example.com']);
     await db.query('INSERT INTO login(user_name,password,role,id) VALUES($1,$2,$3,$4)',[name,password,role.toUpperCase(),rows[0].id]);
