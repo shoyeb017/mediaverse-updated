@@ -417,6 +417,7 @@ For bug reports, include the affected page, account type, reproduction steps, an
 | Problem | What to check |
 | --- | --- |
 | Database connection fails | Copy the transaction pooler URI again, confirm its password, and URL-encode special characters. |
+| `SELF_SIGNED_CERT_IN_CHAIN` when connecting to Supabase | Deploy the latest backend, which includes Supabase's public database CA and verifies the server certificate. The certificate source and renewal details are in `backend/certs/README.md`. |
 | API requests are blocked | Confirm that `FRONTEND_URL` includes the exact frontend origin, including its scheme. |
 | Images fail to upload | Check the service role key, bucket name, file format, and 2 MB limit. |
 | Sample accounts cannot sign in | Assign a new password with `account:password`; legacy passwords are not imported. |
