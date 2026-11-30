@@ -1,5 +1,5 @@
 ﻿<div align="center">
-  <a href="https://mediaverse.vercel.app">
+  <a href="https://media-verse.vercel.app">
     <img src="docs/images/mediaverse-logo.png" alt="MediaVerse" width="360">
   </a>
 
@@ -8,7 +8,7 @@
   <p>A unified platform for movies, series, anime, music, and the communities around them.</p>
 
   <p>
-    <a href="https://mediaverse.vercel.app"><strong>Explore the website</strong></a>
+    <a href="https://media-verse.vercel.app"><strong>Explore the website</strong></a>
     &nbsp;·&nbsp;
     <a href="#screenshots">Screenshots</a>
     &nbsp;·&nbsp;
@@ -32,7 +32,7 @@ MediaVerse brings entertainment discovery, personal collections, community discu
 
 The platform has three account experiences: **users** discover and interact with content, **companies** publish and manage media through a studio workspace, and **administrators** oversee accounts, catalog roles, and platform activity. Responsive layouts and shared navigation support phones, tablets, and desktop screens.
 
-**Website:** [mediaverse.vercel.app](https://mediaverse.vercel.app)
+**Website:** [media-verse.vercel.app](https://media-verse.vercel.app)
 
 <details>
 <summary>Contents</summary>
@@ -263,7 +263,7 @@ npm run dev:frontend
 | `SUPABASE_URL` | Yes | Supabase project URL, for example `https://PROJECT_REF.supabase.co`. |
 | `SUPABASE_SERVICE_ROLE_KEY` | Yes | Backend-only service role key used for image storage. Never expose it in a `VITE_` variable. |
 | `SUPABASE_STORAGE_BUCKET` | Set explicitly | Image bucket name; use `mediaverse` to match the included setup. |
-| `FRONTEND_URL` | Yes | Allowed frontend origin. Use `http://localhost:5173` locally and `https://mediaverse.vercel.app` for this website. Multiple exact origins can be comma-separated. |
+| `FRONTEND_URL` | Yes | Allowed frontend origin. Use `http://localhost:5173` locally and `https://media-verse.vercel.app` for this website. Multiple exact origins can be comma-separated. |
 | `PORT` | Local development | API port; defaults to `5000`. |
 | `SPOTIFY_CLIENT_ID` | Optional | Spotify credentials for server-side discovery. |
 | `SPOTIFY_CLIENT_SECRET` | Optional | Spotify client secret; keep it on the backend. |
@@ -335,7 +335,7 @@ Create a Vercel project with the following configuration:
 | Framework | Express; configuration is included in [`backend/vercel.json`](backend/vercel.json) |
 | Environment | Required backend variables from [Environment variables](#environment-variables) |
 
-Set `FRONTEND_URL=https://mediaverse.vercel.app`, or use your own frontend origin for a separate deployment. After deploying, verify:
+Set `FRONTEND_URL=https://media-verse.vercel.app`, or use your own frontend origin for a separate deployment. After deploying, verify:
 
 ```text
 https://YOUR_API.vercel.app/health
@@ -353,7 +353,7 @@ Create a second Vercel project:
 | Output Directory | `dist` |
 | Environment Variable | `VITE_API_URL=https://YOUR_API.vercel.app` |
 
-The frontend configuration in [`frontend/vercel.json`](frontend/vercel.json) supports direct links and refreshes on application routes. Configure the frontend project to use **[mediaverse.vercel.app](https://mediaverse.vercel.app)** for this website. Forks should use their own assigned Vercel domain and update the backend's allowed origin accordingly.
+The frontend configuration in [`frontend/vercel.json`](frontend/vercel.json) supports direct links and refreshes on application routes. Configure the frontend project to use **[media-verse.vercel.app](https://media-verse.vercel.app)** for this website. Forks should use their own assigned Vercel domain and update the backend's allowed origin accordingly.
 
 ### 3. Verify the deployment
 
@@ -436,5 +436,5 @@ For bug reports, include the affected page, account type, reproduction steps, an
 <p align="center">
   <strong>MediaVerse</strong><br>
   Discover your next favorite.<br>
-  <a href="https://mediaverse.vercel.app">mediaverse.vercel.app</a>
+  <a href="https://media-verse.vercel.app">media-verse.vercel.app</a>
 </p>
